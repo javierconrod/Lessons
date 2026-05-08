@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Immortality & Prepositions: Interactive Lesson</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Chosen Palette: Warm Neutrals with Vibrant Accents (Amber, Rose, Teal) -->
+    <!-- Application Structure Plan: The SPA is structured as an interactive teaching dashboard divided into five sequential phases matching the lesson plan. A top navigation bar allows the teacher to move seamlessly between the "Hook", "Vocabulary", "Debate", "Roleplay", and "Game" sections. This linear but flexible structure ensures the lesson flows naturally while keeping interactive tools (charts, trackers, generators) immediately accessible on their respective screens. -->
+    <!-- Visualization & Content Choices: 
+        1. Preposition Distribution (Bar Chart) -> Goal: Inform/Organize -> Shows students the frequency of different prepositions in the target list, helping them recognize patterns visually -> Justification: Breaks down grammatical data into an easily digestible visual -> Library: Chart.js (Canvas).
+        2. The Boredom Curve (Line Chart) -> Goal: Compare/Change -> Visualizes the philosophical debate from the TED video (Williams' diminishing returns vs. Fiser's cyclical joy) -> Justification: Makes abstract philosophical concepts concrete and sparks debate -> Library: Chart.js (Canvas).
+        3. Pitch Tracker (Interactive Grid) -> Goal: Organize/Track -> Allows the teacher to click and track prepositions used by the student during the roleplay -> Justification: Adds a gamified, interactive element to speaking practice.
+        4. Destiny Wheel Generator (Interactive UI) -> Goal: Engagement -> Randomly generates prompts with a 3-second visual timer -> Justification: Replaces a physical wheel with a high-energy digital alternative. 
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        /* Chart Container Strict Styling */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 40vh;
+            min-height: 300px;
+            max-height: 400px;
+            overflow: hidden;
+        }
+
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 300px;
+            }
+        }
+
+        /* Custom Scrollbar for a polished look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f5f5f4; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d6d3d1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a29e; 
+        }
+
+        .nav-active {
+            border-bottom: 4px solid #f59e0b;
+            color: #b45309;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Header & Navigation -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center py-4">
+                <div class="flex items-center space-x-2">
+                    <span class="text-3xl">🌟</span>
+                    <h1 class="text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-500 to-rose-500 tracking-tight">
+                        IMMORTALITY LESSON
+                    </h1>
+                </div>
+                <nav class="mt-4 md:mt-0 flex space-x-2 md:space-x-4 overflow-x-auto w-full md:w-auto pb-2 md:pb-0">
+                    <button onclick="switchTab('hook')" id="btn-hook" class="nav-btn nav-active whitespace-nowrap px-3 py-2 text-sm md:text-base text-stone-600 hover:text-amber-600 transition-colors">1. The Hook</button>
+                    <button onclick="switchTab('vocab')" id="btn-vocab" class="nav-btn whitespace-nowrap px-3 py-2 text-sm md:text-base text-stone-600 hover:text-amber-600 transition-colors">2. Vocabulary</button>
+                    <button onclick="switchTab('debate')" id="btn-debate" class="nav-btn whitespace-nowrap px-3 py-2 text-sm md:text-base text-stone-600 hover:text-amber-600 transition-colors">3. Debate</button>
+                    <button onclick="switchTab('pitch')" id="btn-pitch" class="nav-btn whitespace-nowrap px-3 py-2 text-sm md:text-base text-stone-600 hover:text-amber-600 transition-colors">4. The Pitch</button>
+                    <button onclick="switchTab('game')" id="btn-game" class="nav-btn whitespace-nowrap px-3 py-2 text-sm md:text-base text-stone-600 hover:text-amber-600 transition-colors">5. Destiny Wheel</button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+
+        <!-- SECTION 1: THE HOOK -->
+        <section id="sec-hook" class="tab-content block animate-fade-in">
+            <div class="bg-white rounded-2xl shadow-sm p-6 md:p-10 border-t-8 border-amber-400">
+                <h2 class="text-3xl font-bold mb-4 flex items-center gap-3">
+                    <span>✨</span> Part 1: The Magic Potion Hook
+                </h2>
+                <p class="text-lg text-stone-600 mb-8 leading-relaxed">
+                    This section serves as the icebreaker. It introduces the theme of immortality through an imaginative scenario, designed to immediately grab the student's attention and prompt initial speaking practice using the target grammar concept (long for).
+                </p>
+
+                <div class="bg-gradient-to-br from-amber-100 to-orange-100 rounded-xl p-8 mb-8 text-center shadow-inner">
+                    <div class="text-6xl mb-4 animate-bounce">🧪</div>
+                    <h3 class="text-2xl font-bold text-amber-900 mb-4">The Scenario</h3>
+                    <p class="text-xl text-amber-800 max-w-2xl mx-auto italic">
+                        "Imagine you are cleaning out an eccentric uncle's attic and you find a glowing, rainbow-colored potion. The tag says: <br><br><strong>'Drinking this will freeze your age and make you immortal. You will never succumb to illness.'</strong>"
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-stone-50 rounded-xl p-6 border border-stone-200 hover:shadow-md transition-shadow">
+                        <div class="text-2xl mb-2">🤔</div>
+                        <h4 class="font-bold text-lg mb-2">Discussion Question 1</h4>
+                        <p class="text-stone-700">What is the very first thing you would do if you drank it?</p>
+                    </div>
+                    <div class="bg-stone-50 rounded-xl p-6 border border-stone-200 hover:shadow-md transition-shadow">
+                        <div class="text-2xl mb-2">⏳</div>
+                        <h4 class="font-bold text-lg mb-2">Discussion Question 2</h4>
+                        <p class="text-stone-700">Do you think you would eventually <strong>long for</strong> a normal, mortal life? Why?</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: VOCABULARY -->
+        <section id="sec-vocab" class="tab-content hidden animate-fade-in">
+            <div class="bg-white rounded-2xl shadow-sm p-6 md:p-10 border-t-8 border-teal-400">
+                <h2 class="text-3xl font-bold mb-4 flex items-center gap-3">
+                    <span>🧠</span> Part 2: Unlocking the "Forever" Vocabulary
+                </h2>
+                <p class="text-lg text-stone-600 mb-8 leading-relaxed">
+                    Here, we review essential dependent prepositions from previous lessons and introduce advanced C1 level verbs. The interactive chart below helps students visualize the frequency of different preposition particles, making them easier to categorize and memorize.
+                </p>
+
+                <div class="grid lg:grid-cols-2 gap-10 items-start">
+                    <!-- Vocab List -->
+                    <div>
+                        <h3 class="text-xl font-bold text-teal-700 mb-4 border-b-2 border-teal-100 pb-2">🌈 The Foundation & 🔥 Power Verbs</h3>
+                        <ul class="space-y-3" id="vocab-list">
+                            <!-- Populated by JS -->
+                        </ul>
+                    </div>
+
+                    <!-- Chart Container -->
+                    <div class="bg-stone-50 rounded-xl p-4 border border-stone-200">
+                        <h3 class="text-center font-bold text-stone-700 mb-2">Preposition Particle Distribution</h3>
+                        <div class="chart-container">
+                            <canvas id="vocabChart"></canvas>
+                        </div>
+                        <p class="text-sm text-center text-stone-500 mt-4">Observe which prepositions are most common in our current target list.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: DEBATE -->
+        <section id="sec-debate" class="tab-content hidden animate-fade-in">
+            <div class="bg-white rounded-2xl shadow-sm p-6 md:p-10 border-t-8 border-indigo-400">
+                <h2 class="text-3xl font-bold mb-4 flex items-center gap-3">
+                    <span>🎬</span> Part 3: Watch & Wonder
+                </h2>
+                <p class="text-lg text-stone-600 mb-8 leading-relaxed">
+                    This section incorporates listening comprehension and critical thinking. We use the TED-Ed video on immortality as a springboard. The chart illustrates the core philosophical debate presented in the video, providing a visual anchor for the student's arguments.
+                </p>
+
+                <div class="bg-indigo-50 rounded-xl p-6 mb-8 border border-indigo-100">
+                    <h3 class="text-xl font-bold text-indigo-900 mb-2">Task: "The Devil's Advocate" 😈</h3>
+                    <p class="text-indigo-800 mb-4">Take notes while watching to <strong>debate</strong> the philosopher Bernard Williams, who argues immortality would become unbearable.</p>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="bg-white p-4 rounded shadow-sm">1. What does the philosopher think eternal boredom will <strong>deprive us OF</strong>?</div>
+                        <div class="bg-white p-4 rounded shadow-sm">2. How could society <strong>benefit FROM</strong> having immortal scientists?</div>
+                        <div class="bg-white p-4 rounded shadow-sm">3. Why do some <strong>object TO</strong> living forever based on "scarcity of time"?</div>
+                        <div class="bg-white p-4 rounded shadow-sm">4. What would you never <strong>abstain FROM</strong>, even in a million years?</div>
+                    </div>
+                </div>
+
+                <!-- Chart Container -->
+                <div class="bg-white rounded-xl p-4 border border-stone-200 shadow-sm">
+                    <h3 class="text-center font-bold text-stone-700 mb-2">The Philosophy of Eternal Joy</h3>
+                    <div class="chart-container">
+                        <canvas id="debateChart"></canvas>
+                    </div>
+                    <p class="text-sm text-center text-stone-500 mt-4"><strong>Williams:</strong> Joy decays due to repetition. <strong>Fiser:</strong> Joy cycles as we forget and rediscover.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: THE PITCH -->
+        <section id="sec-pitch" class="tab-content hidden animate-fade-in">
+            <div class="bg-white rounded-2xl shadow-sm p-6 md:p-10 border-t-8 border-rose-400">
+                <h2 class="text-3xl font-bold mb-4 flex items-center gap-3">
+                    <span>🎨</span> Part 4: The Tech-Billionaire Pitch!
+                </h2>
+                <p class="text-lg text-stone-600 mb-8 leading-relaxed">
+                    Moving away from traditional exercises, this roleplay encourages spontaneous production. The student pitches an immortality chip. Use the interactive tracker below to check off the target prepositions as the student successfully uses them during their pitch.
+                </p>
+
+                <div class="bg-rose-50 rounded-xl p-6 mb-8 border border-rose-100 flex flex-col md:flex-row gap-6 items-center">
+                    <div class="text-7xl">💼</div>
+                    <div>
+                        <h3 class="text-xl font-bold text-rose-900 mb-2">The Scenario</h3>
+                        <p class="text-rose-800">You are a trillionaire tech-guru who just invented an immortality microchip. You are pitching it to investors (the teacher). <strong>You MUST use at least 6 dependent prepositions to convince me!</strong></p>
+                    </div>
+                </div>
+
+                <div class="bg-stone-50 rounded-xl p-6 border border-stone-200">
+                    <div class="flex justify-between items-end mb-4">
+                        <h3 class="font-bold text-stone-700">Teacher's Live Tracker</h3>
+                        <div class="text-right">
+                            <span class="text-sm text-stone-500">Goal: 6 words</span>
+                            <div class="text-2xl font-bold text-rose-600"><span id="tracker-count">0</span>/13</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Progress Bar -->
+                    <div class="w-full bg-stone-200 rounded-full h-4 mb-6 overflow-hidden">
+                        <div id="tracker-progress" class="bg-gradient-to-r from-rose-400 to-amber-400 h-4 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+
+                    <!-- Interactive Grid -->
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3" id="tracker-grid">
+                        <!-- Populated by JS -->
+                    </div>
+                    <div class="mt-6 text-center">
+                        <button onclick="resetTracker()" class="px-4 py-2 bg-stone-200 hover:bg-stone-300 text-stone-700 rounded-lg transition-colors text-sm font-semibold">Reset Tracker</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: DESTINY WHEEL -->
+        <section id="sec-game" class="tab-content hidden animate-fade-in">
+            <div class="bg-white rounded-2xl shadow-sm p-6 md:p-10 border-t-8 border-fuchsia-400 min-h-[60vh] flex flex-col justify-center items-center">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold mb-4 flex items-center justify-center gap-3">
+                        <span>⚡</span> Part 5: Rapid Fire Destiny Match
+                    </h2>
+                    <p class="text-lg text-stone-600 max-w-2xl mx-auto">
+                        End the class with high energy! Click the button to generate a random sentence. The student has 3 seconds to finish it spontaneously using their imagination.
+                    </p>
+                </div>
+
+                <!-- Generator UI -->
+                <div class="w-full max-w-3xl bg-stone-50 rounded-3xl p-8 md:p-12 border-2 border-stone-200 text-center relative overflow-hidden shadow-lg">
+                    
+                    <!-- Timer Bar -->
+                    <div class="absolute top-0 left-0 w-full h-2 bg-stone-200">
+                        <div id="timer-bar" class="h-full bg-fuchsia-500 w-full transition-linear"></div>
+                    </div>
+
+                    <div class="min-h-[150px] flex items-center justify-center mb-8">
+                        <p id="generated-sentence" class="text-2xl md:text-4xl font-extrabold text-stone-800 leading-tight">
+                            Ready for the challenge?
+                        </p>
+                    </div>
+
+                    <button onclick="generateSentence()" id="btn-generate" class="group relative inline-flex items-center justify-center px-8 py-4 text-lg font-bold text-white transition-all duration-200 bg-fuchsia-600 font-pj rounded-xl focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-fuchsia-600 hover:bg-fuchsia-700">
+                        <span class="mr-2 text-2xl">🎲</span> SPIN THE DESTINY WHEEL
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-stone-800 text-stone-400 py-6 text-center text-sm">
+        <p>Interactive Lesson SPA • B2/C1 English • Immortality & Ethics</p>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- DATA STORAGE ---
+        const vocabulary = [
+            { verb: "Prevent", prep: "FROM", new: false },
+            { verb: "Abstain", prep: "FROM", new: false },
+            { verb: "Benefit", prep: "FROM", new: false },
+            { verb: "Criticise", prep: "FOR", new: false },
+            { verb: "Long", prep: "FOR", new: false },
+            { verb: "Deprive", prep: "OF", new: false },
+            { verb: "Cure", prep: "OF", new: false },
+            { verb: "Adhere", prep: "TO", new: false },
+            { verb: "Interfere", prep: "WITH", new: false },
+            { verb: "Object", prep: "TO", new: true, def: "To express disagreement" },
+            { verb: "Marvel", prep: "AT", new: true, def: "To show absolute wonder" },
+            { verb: "Resort", prep: "TO", new: true, def: "To do something extreme" },
+            { verb: "Obsess", prep: "OVER", new: true, def: "To think about constantly" }
+        ];
+
+        const rapidSentences = [
+            "If I lived forever, I would absolutely marvel AT...",
+            "To stay healthy for 1000 years, mortals usually resort TO...",
+            "Governments might try to prevent immortals FROM...",
+            "Even if I lived forever, I would still long FOR...",
+            "If you try to take away my immortality chip, you will deprive me OF...",
+            "I will never adhere TO society's rules that..."
+        ];
+
+        // --- STATE MANAGEMENT ---
+        let usedPrepositionsCount = 0;
+        let chartInstances = {};
+        let timerInterval;
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderVocabularyList();
+            renderTrackerGrid();
+            initCharts();
+        });
+
+        // --- NAVIGATION LOGIC ---
+        function switchTab(tabId) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            // Remove active classes
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('nav-active'));
+            
+            // Show selected tab
+            document.getElementById(`sec-${tabId}`).classList.remove('hidden');
+            document.getElementById(`btn-${tabId}`).classList.add('nav-active');
+        }
+
+        // --- VOCABULARY RENDERING ---
+        function renderVocabularyList() {
+            const listContainer = document.getElementById('vocab-list');
+            listContainer.innerHTML = vocabulary.map(item => `
+                <li class="flex items-center justify-between p-3 bg-white rounded-lg border border-stone-100 shadow-sm">
+                    <div>
+                        <span class="font-semibold text-lg">${item.verb}</span> 
+                        <span class="text-teal-600 font-black text-lg ml-1">${item.prep}</span>
+                        ${item.new ? `<p class="text-sm text-stone-500 italic mt-1">${item.def}</p>` : ''}
+                    </div>
+                    ${item.new ? '<span class="px-2 py-1 bg-amber-100 text-amber-800 text-xs font-bold rounded flex items-center">🔥 NEW</span>' : ''}
+                </li>
+            `).join('');
+        }
+
+        // --- CHART GENERATION (Chart.js) ---
+        function initCharts() {
+            Chart.defaults.font.family = "'Inter', 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif";
+            Chart.defaults.color = '#57534e'; // stone-600
+
+            // 1. Vocabulary Distribution Chart
+            const prepCounts = {};
+            vocabulary.forEach(v => {
+                prepCounts[v.prep] = (prepCounts[v.prep] || 0) + 1;
+            });
+
+            const ctxVocab = document.getElementById('vocabChart').getContext('2d');
+            chartInstances.vocab = new Chart(ctxVocab, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(prepCounts),
+                    datasets: [{
+                        label: 'Number of Verbs',
+                        data: Object.values(prepCounts),
+                        backgroundColor: [
+                            'rgba(245, 158, 11, 0.7)', // amber
+                            'rgba(20, 184, 166, 0.7)', // teal
+                            'rgba(244, 63, 94, 0.7)',  // rose
+                            'rgba(99, 102, 241, 0.7)', // indigo
+                            'rgba(217, 70, 239, 0.7)'  // fuchsia
+                        ],
+                        borderColor: [
+                            'rgb(245, 158, 11)',
+                            'rgb(20, 184, 166)',
+                            'rgb(244, 63, 94)',
+                            'rgb(99, 102, 241)',
+                            'rgb(217, 70, 239)'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const prep = context.label;
+                                    const verbs = vocabulary.filter(v => v.prep === prep).map(v => v.verb).join(', ');
+                                    // Wrapped label logic (arrays create new lines in chart.js tooltips)
+                                    return [`Count: ${context.raw}`, `Verbs: ${verbs}`];
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 2. Philosophical Debate Chart (Boredom Curve)
+            const ctxDebate = document.getElementById('debateChart').getContext('2d');
+            
+            // Generating mock data curves
+            const labels = Array.from({length: 20}, (_, i) => `Decade ${i+1}`);
+            const mortalData = [80, 90, 100, 85, 70, 60, 40, 20, 0, null, null, null, null, null, null, null, null, null, null, null];
+            
+            // Williams: Diminishing returns (exponential decay)
+            const williamsData = Array.from({length: 20}, (_, i) => Math.max(10, 100 * Math.pow(0.85, i)));
+            
+            // Fiser: Cyclical recovery (sine wave variation)
+            const fiserData = Array.from({length: 20}, (_, i) => 60 + 30 * Math.sin(i * 0.8));
+
+            chartInstances.debate = new Chart(ctxDebate, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Mortal Joy',
+                            data: mortalData,
+                            borderColor: 'rgb(168, 162, 158)', // stone-400
+                            borderDash: [5, 5],
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Immortal Joy (Williams)',
+                            data: williamsData,
+                            borderColor: 'rgb(244, 63, 94)', // rose-500
+                            backgroundColor: 'rgba(244, 63, 94, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Immortal Joy (Fiser)',
+                            data: fiserData,
+                            borderColor: 'rgb(20, 184, 166)', // teal-500
+                            backgroundColor: 'rgba(20, 184, 166, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 110,
+                            title: { display: true, text: 'Level of Enjoyment' }
+                        },
+                        x: {
+                            title: { display: true, text: 'Time (Decades)' }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                        }
+                    },
+                    interaction: {
+                        mode: 'nearest',
+                        axis: 'x',
+                        intersect: false
+                    }
+                }
+            });
+        }
+
+        // --- PITCH TRACKER LOGIC ---
+        function renderTrackerGrid() {
+            const grid = document.getElementById('tracker-grid');
+            grid.innerHTML = vocabulary.map((item, index) => `
+                <button 
+                    id="track-btn-${index}"
+                    onclick="togglePreposition(${index})"
+                    class="p-3 bg-white border-2 border-stone-200 rounded-xl text-center transition-all hover:border-rose-300 hover:shadow-sm flex flex-col items-center justify-center h-full">
+                    <span class="text-sm font-semibold text-stone-600 block leading-tight">${item.verb}</span>
+                    <span class="text-lg font-black text-stone-400 block tracking-wider">${item.prep}</span>
+                </button>
+            `).join('');
+        }
+
+        function togglePreposition(index) {
+            const btn = document.getElementById(`track-btn-${index}`);
+            const verbSpan = btn.querySelector('span:first-child');
+            const prepSpan = btn.querySelector('span:last-child');
+
+            if (btn.classList.contains('bg-rose-100')) {
+                // Untoggle
+                btn.classList.remove('bg-rose-100', 'border-rose-500');
+                btn.classList.add('bg-white', 'border-stone-200');
+                verbSpan.classList.replace('text-rose-900', 'text-stone-600');
+                prepSpan.classList.replace('text-rose-700', 'text-stone-400');
+                usedPrepositionsCount--;
+            } else {
+                // Toggle
+                btn.classList.remove('bg-white', 'border-stone-200');
+                btn.classList.add('bg-rose-100', 'border-rose-500');
+                verbSpan.classList.replace('text-stone-600', 'text-rose-900');
+                prepSpan.classList.replace('text-stone-400', 'text-rose-700');
+                usedPrepositionsCount++;
+            }
+            updateTrackerUI();
+        }
+
+        function updateTrackerUI() {
+            const countDisplay = document.getElementById('tracker-count');
+            const progressBar = document.getElementById('tracker-progress');
+            
+            countDisplay.innerText = usedPrepositionsCount;
+            const percentage = Math.min((usedPrepositionsCount / 13) * 100, 100);
+            progressBar.style.width = `${percentage}%`;
+
+            if(usedPrepositionsCount >= 6 && usedPrepositionsCount < 7) {
+                // Minor celebration effect
+                countDisplay.classList.add('animate-ping');
+                setTimeout(() => countDisplay.classList.remove('animate-ping'), 1000);
+            }
+        }
+
+        function resetTracker() {
+            usedPrepositionsCount = 0;
+            updateTrackerUI();
+            vocabulary.forEach((_, index) => {
+                const btn = document.getElementById(`track-btn-${index}`);
+                if (btn.classList.contains('bg-rose-100')) {
+                    togglePreposition(index); // Re-use logic to untoggle
+                    usedPrepositionsCount = 0; // Fix count after untoggling all
+                }
+            });
+            updateTrackerUI();
+        }
+
+        // --- DESTINY WHEEL LOGIC ---
+        function generateSentence() {
+            const display = document.getElementById('generated-sentence');
+            const btn = document.getElementById('btn-generate');
+            const timerBar = document.getElementById('timer-bar');
+            
+            // Disable button during spin
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+            clearInterval(timerInterval);
+            timerBar.style.transition = 'none';
+            timerBar.style.width = '100%';
+
+            // Spin effect
+            let spins = 0;
+            const maxSpins = 10;
+            const spinInterval = setInterval(() => {
+                display.innerText = rapidSentences[Math.floor(Math.random() * rapidSentences.length)];
+                display.classList.add('text-stone-400');
+                spins++;
+                
+                if (spins >= maxSpins) {
+                    clearInterval(spinInterval);
+                    // Final Selection
+                    const finalSentence = rapidSentences[Math.floor(Math.random() * rapidSentences.length)];
+                    
+                    // Highlight the target preposition grammar
+                    const formattedSentence = finalSentence.replace(/([A-Z]{2,}\.\.\.)/g, '<span class="text-fuchsia-600 font-black">$1</span>');
+                    
+                    display.innerHTML = formattedSentence;
+                    display.classList.remove('text-stone-400');
+                    
+                    startTimer();
+                }
+            }, 100);
+        }
+
+        function startTimer() {
+            const timerBar = document.getElementById('timer-bar');
+            const btn = document.getElementById('btn-generate');
+            
+            // Force reflow
+            void timerBar.offsetWidth; 
+            
+            timerBar.style.transition = 'width 3s linear';
+            timerBar.style.width = '0%';
+
+            timerInterval = setTimeout(() => {
+                btn.disabled = false;
+                btn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
